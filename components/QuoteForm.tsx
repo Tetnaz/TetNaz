@@ -1,67 +1,91 @@
 "use client";
 
-import { useState } from "react";
-import { services, whatsappLink, business } from "@/lib/content";
+import { useActionState } from "react";
+import { usePathname } from "next/navigation";
+import { submitQuote, type QuoteState } from "@/app/actions";
+import { services, business } from "@/lib/content";
 import { WhatsAppIcon } from "./Icons";
 
-export default function QuoteForm() {
-  const [f, setF] = useState({ name: "", phone: "", service: services[0].title, quantity: "", deadline: "", details: "" });
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setF({ ...f, [k]: e.target.value });
+const initial: QuoteState = { status: "idle" };
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const msg = [
-      `Hi ${business.name}, I'd like a quote.`,
-      `Name: ${f.name}`,
-      `Phone: ${f.phone}`,
-      `Service: ${f.service}`,
-      f.quantity && `Quantity: ${f.quantity}`,
-      f.deadline && `Needed by: ${f.deadline}`,
-      f.details && `Details: ${f.details}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-    window.open(whatsappLink(msg), "_blank", "noopener");
+export default function QuoteForm({ defaultService }: { defaultService?: string }) {
+  const pathname = usePathname();
+  const [state, action, pending] = useActionState(submitQuote, initial);
+  const err = state.status === "error" ? state.fields ?? {} : {};
+
+  if (state.status === "success") {
+    return (
+      <div className="quote-form quote-form--done" role="status">
+        <div className="quote-form__tick" aria-hidden="true">✓</div>
+        <h3>Thanks, we&apos;ve got your request.</h3>
+        {state.reference && (
+          <p>
+            Your reference is <strong>{state.reference}</strong>.
+          </p>
+        )}
+        <p>We&apos;ll get back to you shortly. For a faster reply, send it to us on WhatsApp too.</p>
+        <a className="btn btn--primary btn--lg" href={state.whatsappUrl} target="_blank" rel="noopener">
+          <WhatsAppIcon /> Continue on WhatsApp
+        </a>
+      </div>
+    );
   }
 
   return (
-    <form className="quote-form" onSubmit={submit}>
-      <div className="field">
-        <label htmlFor="q-name">Your name</label>
-        <input id="q-name" required value={f.name} onChange={set("name")} autoComplete="name" />
+    <form className="quote-form" action={action} noValidate>
+      <input type="hidden" name="sourcePage" value={pathname} />
+      <div className="hp" aria-hidden="true">
+        <label>
+          Leave this empty
+          <input name="company_website" tabIndex={-1} autoComplete="off" />
+        </label>
       </div>
-      <div className="field">
-        <label htmlFor="q-phone">Phone</label>
-        <input id="q-phone" required type="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" placeholder="07xx xxx xxx" />
-      </div>
-      <div className="field">
-        <label htmlFor="q-service">What do you need?</label>
-        <select id="q-service" value={f.service} onChange={set("service")}>
+
+      <Field id="name" label="Your name" error={err.name}>
+        <input id="name" name="name" required autoComplete="name" aria-invalid={!!err.name} />
+      </Field>
+      <Field id="phone" label="Phone / WhatsApp" error={err.phone}>
+        <input id="phone" name="phone" required type="tel" autoComplete="tel" placeholder="07xx xxx xxx" aria-invalid={!!err.phone} />
+      </Field>
+      <Field id="email" label="Email (optional)" error={err.email} full>
+        <input id="email" name="email" type="email" autoComplete="email" aria-invalid={!!err.email} />
+      </Field>
+      <Field id="service" label="What do you need?" full>
+        <select id="service" name="service" defaultValue={defaultService ?? services[0].title}>
           {services.map((s) => (
-            <option key={s.title}>{s.title}</option>
+            <option key={s.slug}>{s.title}</option>
           ))}
           <option>Something else</option>
         </select>
-      </div>
-      <div className="field field--half">
-        <label htmlFor="q-qty">Quantity</label>
-        <input id="q-qty" value={f.quantity} onChange={set("quantity")} placeholder="e.g. 100 pcs" />
-      </div>
-      <div className="field field--half">
-        <label htmlFor="q-date">Needed by</label>
-        <input id="q-date" type="date" value={f.deadline} onChange={set("deadline")} />
-      </div>
-      <div className="field field--full">
-        <label htmlFor="q-details">Details</label>
-        <textarea id="q-details" rows={3} value={f.details} onChange={set("details")} placeholder="Sizes, colours, whether you have a design ready…" />
-      </div>
-      <button className="btn btn--primary btn--lg field--full" type="submit">
-        <WhatsAppIcon /> Send request on WhatsApp
+      </Field>
+      <Field id="quantity" label="Quantity">
+        <input id="quantity" name="quantity" placeholder="e.g. 100 pcs" />
+      </Field>
+      <Field id="neededBy" label="Needed by">
+        <input id="neededBy" name="neededBy" type="date" />
+      </Field>
+      <Field id="details" label="Details" full>
+        <textarea id="details" name="details" rows={4} placeholder="Sizes, colours, whether you have a design ready…" />
+      </Field>
+
+      {state.status === "error" && <p className="quote-form__error field--full">{state.message}</p>}
+
+      <button className="btn btn--primary btn--lg field--full" type="submit" disabled={pending}>
+        {pending ? "Sending…" : "Request a quote"}
       </button>
       <p className="quote-form__note field--full">
-        Prefer email? Write to <a href={`mailto:${business.email}`}>{business.email}</a>
+        Or email <a href={`mailto:${business.email}`}>{business.email}</a>
       </p>
     </form>
+  );
+}
+
+function Field({ id, label, error, full, children }: { id: string; label: string; error?: string; full?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`field ${full ? "field--full" : "field--half"}`}>
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error && <span className="field__error">{error}</span>}
+    </div>
   );
 }

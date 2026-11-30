@@ -1,11 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { business, nav, whatsappLink } from "@/lib/content";
+import { business, nav } from "@/lib/content";
 import { PhoneIcon } from "./Icons";
 
 export default function Header() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -16,18 +19,22 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => setOpen(false), [pathname]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
   return (
-    <header className={`header ${scrolled ? "header--scrolled" : ""}`}>
+    <header className={`header ${scrolled || open ? "header--scrolled" : ""}`}>
       <div className="container header__inner">
-        <a href="#top" className="header__logo" aria-label="Tetnaz Grafix home">
+        <Link href="/" className="header__logo" aria-label="Tetnaz Grafix home">
           <Image src="/brand/logo.png" alt="Tetnaz Grafix" width={132} height={49} priority />
-        </a>
+        </Link>
 
         <nav className={`header__nav ${open ? "is-open" : ""}`} aria-label="Main">
           {nav.map((n) => (
-            <a key={n.href} href={n.href} onClick={() => setOpen(false)}>
+            <Link key={n.href} href={n.href} className={isActive(n.href) ? "is-active" : ""} aria-current={isActive(n.href) ? "page" : undefined}>
               {n.label}
-            </a>
+            </Link>
           ))}
           <a className="header__phone-mobile" href={`tel:${business.phoneE164}`}>
             <PhoneIcon /> {business.phoneDisplay}
@@ -38,9 +45,9 @@ export default function Header() {
           <a className="header__phone" href={`tel:${business.phoneE164}`}>
             <PhoneIcon size={16} /> {business.phoneDisplay}
           </a>
-          <a className="btn btn--primary btn--sm" href={whatsappLink("Hi Tetnaz Grafix, I'd like a quote.")} target="_blank" rel="noopener">
+          <Link className="btn btn--primary btn--sm" href="/contact#quote">
             Get a quote
-          </a>
+          </Link>
           <button
             className={`header__burger ${open ? "is-open" : ""}`}
             aria-label={open ? "Close menu" : "Open menu"}
