@@ -11,14 +11,14 @@ export const metadata = { title: "Order" };
 
 const FLOW: OrderStatus[] = ["paid", "in_design", "printing", "ready", "completed"];
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; paid?: string }> }) {
   const admin = await requireAdmin();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const order = await getOrder(id);
   if (!order) notFound();
   const [events, invoice, accounts] = await Promise.all([getOrderEvents(id), order.invoice_id ? getInvoice(order.invoice_id) : null, admin.finance ? getAccounts() : []]);
-  const { saved } = await searchParams;
+  const { saved, paid } = await searchParams;
   const balance = Math.round((order.total - order.amount_paid) * 100) / 100;
   const at = (iso: string) => new Date(iso).toLocaleString("en-KE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
   const waPhone = order.phone.replace(/\D/g, "");
@@ -54,6 +54,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
       </header>
       {saved && <div className="form-status ok">Saved.</div>}
+      {paid && <div className="form-status ok">Payment recorded. The invoice and receipt are in Finance{order.status === "paid" ? ", and the job is in the production queue" : ""}.</div>}
 
       <div className="admin-grid">
         <div className="admin-main">
@@ -168,23 +169,17 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
 
         <aside className="admin-side">
-          {balance > 0 && order.status !== "cancelled" && (
+          {mpesaReady() && balance > 0 && order.status !== "cancelled" && (
             <div className="panel">
               <h2>Ask for payment</h2>
               <p className="muted small">Balance {formatKes(balance)}. Sends an M-Pesa prompt to the customer&apos;s phone.</p>
-              {mpesaReady() ? (
-                <OrderStkForm orderId={order.id} phone={`0${order.phone.slice(3)}`} amount={balance} />
-              ) : (
-                <p className="muted small">
-                  M-Pesa isn&apos;t connected yet. See <Link href="/admin/mpesa">M-Pesa</Link>.
-                </p>
-              )}
+              <OrderStkForm orderId={order.id} phone={`0${order.phone.slice(3)}`} amount={balance} />
             </div>
           )}
           {balance > 0 && admin.finance && order.status !== "cancelled" && (
             <div className="panel">
               <h2>Record a payment</h2>
-              <p className="muted small">For cash, bank, or an M-Pesa payment the system didn&apos;t pick up.</p>
+              <p className="muted small">{mpesaReady() ? "For cash, bank, or an M-Pesa payment the system didn\u2019t pick up." : "When the customer pays (cash, bank or M-Pesa), record it here. The invoice and receipt are created automatically."}</p>
               <ManualPaymentForm orderId={order.id} balance={balance} accounts={accounts.map((a) => ({ id: a.id, name: a.name }))} today={today()} />
             </div>
           )}

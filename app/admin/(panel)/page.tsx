@@ -89,8 +89,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {welcome && <div className="form-status ok">You&apos;re signed in. Welcome to the Tetnaz admin.</div>}
       {admin.role === "owner" && mpesaOff && (
-        <div className="form-status err">
-          M-Pesa isn&apos;t connected yet, so the online store can&apos;t take payments. See <Link href="/admin/mpesa">M-Pesa</Link> for what to add in Vercel.
+        <div className="form-status info">
+          Online M-Pesa payments aren&apos;t connected yet. Orders still come in: confirm them with the customer and record the payment on each order. You can{" "}
+          <Link href="/admin/mpesa">connect M-Pesa</Link> later.
         </div>
       )}
 

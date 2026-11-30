@@ -14,7 +14,7 @@ const STEPS = [
   ["completed", "Completed"],
 ] as const;
 
-export default function OrderTracker({ token, initial, phone, till, initialError }: { token: string; initial: Status; phone: string; till: string; initialError?: string }) {
+export default function OrderTracker({ token, initial, phone, till, initialError, paymentsReady }: { token: string; initial: Status; phone: string; till: string; initialError?: string; paymentsReady: boolean }) {
   const [s, setS] = useState<Status>(initial);
   const [state, action, pending] = useActionState<PayState, FormData>(retryPaymentAction, undefined);
   const waiting = s.status === "pending_payment";
@@ -45,7 +45,7 @@ export default function OrderTracker({ token, initial, phone, till, initialError
   return (
     <div className="tracker">
       <div className={`tracker__status ${waiting ? "is-waiting" : s.status === "cancelled" ? "is-cancelled" : "is-ok"}`} role="status" aria-live="polite">
-        <strong>{s.label}</strong>
+        <strong>{waiting && !paymentsReady ? "Order received. We'll be in touch" : s.label}</strong>
         <span>
           {formatPrice(s.paid)} paid of {formatPrice(s.total)}
         </span>
@@ -61,7 +61,15 @@ export default function OrderTracker({ token, initial, phone, till, initialError
         </ol>
       )}
 
-      {waiting && (
+      {waiting && !paymentsReady && (
+        <div className="tracker__pay">
+          <p>
+            Thank you! Our team will contact you on <strong>{phone}</strong> to confirm the details and arrange payment. Your job starts once it&apos;s confirmed, and this page will show its progress.
+          </p>
+        </div>
+      )}
+
+      {waiting && paymentsReady && (
         <div className="tracker__pay">
           {initialError && !p && <p className="quote-form__error">The M-Pesa prompt couldn&apos;t be sent: {initialError}</p>}
           {p?.status === "pending" && <p>We&apos;ve sent an M-Pesa prompt to your phone. Enter your PIN to pay. This page updates by itself.</p>}

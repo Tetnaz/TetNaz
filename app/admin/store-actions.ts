@@ -77,8 +77,7 @@ export async function orderManualPaymentAction(_: FormState, form: FormData): Pr
   } catch (err) {
     return { error: msg(err) };
   }
-  revalidatePath(`/admin/orders/${id}`);
-  return { ok: "Payment recorded. The invoice and receipt are in Finance." };
+  redirect(`/admin/orders/${id}?paid=1`);
 }
 
 // --- store products ----------------------------------------------------------------------------

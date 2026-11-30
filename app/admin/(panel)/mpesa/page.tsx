@@ -42,9 +42,14 @@ export default async function MpesaPage({ searchParams }: { searchParams: Promis
       {matched && <div className="form-status ok">Payment recorded against {matched}. The invoice, receipt and order are updated.</div>}
       {missing.length > 0 ? (
         <div className="panel">
-          <h2>Connect M-Pesa</h2>
+          <h2>Not connected yet (optional)</h2>
           <p>
-            Add these in Vercel → Project → Settings → Environment Variables, then redeploy. The values come from your app on{" "}
+            The site works without it: online orders come in as &ldquo;Awaiting payment&rdquo;, and staff record each payment on the order (cash, bank or an M-Pesa
+            code), which creates the invoice and receipt. Connecting M-Pesa adds automatic payment prompts on customers&apos; phones and records till payments for you.
+          </p>
+          <p>
+            To connect it later, create a Daraja account for Tetnaz and
+            add these in Vercel → Project → Settings → Environment Variables, then redeploy. The values come from the app on{" "}
             <a href="https://developer.safaricom.co.ke" target="_blank" rel="noopener">
               developer.safaricom.co.ke
             </a>{" "}

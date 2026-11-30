@@ -5,7 +5,7 @@ The website and business system for [Tetnaz Grafix](https://tetnazgrafix.co.ke/)
 - **Framework:** Next.js 16 (App Router, TypeScript)
 - **Hosting:** Vercel, which redeploys on every push to `main`
 - **Database:** Neon Postgres (connected through Vercel). The site creates and updates its own tables on first use.
-- **Payments:** M-Pesa through Safaricom's Daraja API (payment prompts to the customer's phone, and payments made straight to the till)
+- **Payments:** ready for M-Pesa through Safaricom's Daraja API (payment prompts and till payments), **switched off until a Daraja account is added**. Until then, staff record payments on each order.
 - **Admin:** `/admin`: orders and production, enquiries, invoicing and accounting, inventory, M-Pesa, online store prices and staff accounts
 
 The admin, invoicing, accounting and inventory modules are ported from the Advanced Medical website and run on Neon instead of Supabase.
@@ -24,8 +24,10 @@ The admin, invoicing, accounting and inventory modules are ported from the Advan
 ## How an online order works
 
 1. The customer configures a product (for example book printing: size, pages, paper, cover, binding, quantity) and sees the price instantly.
-2. At checkout they enter their details, upload artwork (up to 4 MB) and get an M-Pesa prompt on their phone.
-3. When Safaricom confirms the payment, the site automatically:
+2. At checkout they enter their details and upload artwork (up to 4 MB).
+   - **Without M-Pesa connected (current setup):** the order is saved as *Awaiting payment* and the customer is told the team will contact them. When they pay, staff click **Record a payment** on the order (cash, bank or an M-Pesa code).
+   - **With M-Pesa connected:** the customer gets an M-Pesa prompt on their phone instead.
+3. When the payment is recorded (by staff, or automatically when Safaricom confirms it), the site:
    - finds or creates the customer in **Finance → Customers**
    - issues an **invoice** (INV-…) and records a **receipt** (RCT-…) in the "M-Pesa Till" account
    - moves the order to **Paid · new job** in **Orders & Jobs**
@@ -58,9 +60,11 @@ The six starter products (book printing, business cards, flyers, roll-up banners
 
 The price per item is: base price + the price of each chosen option + pages × per-page prices (× the page multiplier, e.g. A4 = 2 × A5) + m² × per-m² prices. Bulk discounts apply by quantity, and an optional one-off fee can be added per order line.
 
-## Connect M-Pesa
+## Connect M-Pesa (later)
 
-1. Create an app on [developer.safaricom.co.ke](https://developer.safaricom.co.ke) and ask Safaricom to enable **Lipa na M-Pesa Online (STK push)** for your till. They give you the passkey and confirm the business (store) number.
+Nothing needs to change in the code: adding the variables below and redeploying switches on payment prompts at checkout, prompts from orders and invoices, and till payment tracking. Until then the M-Pesa parts stay hidden from customers.
+
+1. Create a Daraja account for Tetnaz and an app on [developer.safaricom.co.ke](https://developer.safaricom.co.ke) and ask Safaricom to enable **Lipa na M-Pesa Online (STK push)** for your till. They give you the passkey and confirm the business (store) number.
 2. Add these environment variables in Vercel and redeploy:
 
 | Variable | Value |
@@ -117,7 +121,7 @@ lib/finance.ts …     invoicing and accounting (ported from Advanced Medical)
 
 ## Still needed from Tetnaz
 
-- Daraja credentials, the till number and the passkey (see **Connect M-Pesa**).
+- Later: a Daraja account, till number and passkey to switch on M-Pesa (see **Connect M-Pesa (later)**).
 - Real prices for the store products.
 - Social media links, opening hours, payment terms and turnaround times for the website.
 - A Gmail address and App Password if you want email alerts and emailed invoices.

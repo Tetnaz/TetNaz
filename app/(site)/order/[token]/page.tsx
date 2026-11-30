@@ -4,7 +4,7 @@ import OrderTracker from "@/components/store/OrderTracker";
 import { PageHero } from "@/components/Blocks";
 import { WhatsAppIcon } from "@/components/Icons";
 import { whatsappLink } from "@/lib/content";
-import { mpesaSettings } from "@/lib/mpesa";
+import { mpesaReady, mpesaSettings } from "@/lib/mpesa";
 import { formatPrice } from "@/lib/pricing";
 import { latestRequestFor } from "@/lib/payments";
 import { getOrder, orderIdFromToken, ORDER_STATUSES } from "@/lib/store";
@@ -33,7 +33,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       <PageHero eyebrow={`Order ${order.number}`} title={`Thanks, ${order.customer_name.split(" ")[0]}.`} intro="Keep this page: it shows your payment and the progress of your job." />
       <section className="section section--tight">
         <div className="container order-layout">
-          <OrderTracker token={token} initial={initial} phone={`0${order.phone.slice(3)}`} till={mpesaSettings().till} initialError={payment} />
+          <OrderTracker token={token} initial={initial} phone={`0${order.phone.slice(3)}`} till={mpesaReady() ? mpesaSettings().till : ""} initialError={payment} paymentsReady={mpesaReady()} />
           <div className="order-summary">
             <h2>Order {order.number}</h2>
             <ul className="cart-list">

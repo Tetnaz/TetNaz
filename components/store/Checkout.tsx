@@ -68,7 +68,7 @@ export default function Checkout({ paymentsReady }: { paymentsReady: boolean }) 
           <input id="c-name" name="name" required autoComplete="name" />
         </div>
         <div className="field field--half">
-          <label htmlFor="c-phone">M-Pesa number</label>
+          <label htmlFor="c-phone">{paymentsReady ? "M-Pesa number" : "Phone / WhatsApp"}</label>
           <input id="c-phone" name="phone" type="tel" required autoComplete="tel" placeholder="07xx xxx xxx" />
         </div>
         <div className="field field--half">
@@ -106,11 +106,14 @@ export default function Checkout({ paymentsReady }: { paymentsReady: boolean }) 
           <textarea id="c-notes" name="notes" rows={3} placeholder="Sizes and colours, design help needed, deadline…" />
         </div>
         {state?.error && <p className="quote-form__error field--full">{state.error}</p>}
-        {!paymentsReady && <p className="quote-form__error field--full">M-Pesa payments are being set up. You can still place your order and we&apos;ll contact you to pay.</p>}
         <button className="btn btn--primary btn--lg field--full" type="submit" disabled={pending}>
-          {pending ? "Placing order…" : `Pay ${formatPrice(total)} with M-Pesa`}
+          {pending ? "Placing order…" : paymentsReady ? `Pay ${formatPrice(total)} with M-Pesa` : `Place order · ${formatPrice(total)}`}
         </button>
-        <p className="quote-form__note field--full">You&apos;ll get a prompt on your phone. Enter your M-Pesa PIN to pay.</p>
+        <p className="quote-form__note field--full">
+          {paymentsReady
+            ? "You'll get a prompt on your phone. Enter your M-Pesa PIN to pay."
+            : "No payment is taken now. We'll contact you to confirm your order and arrange payment."}
+        </p>
       </form>
     </div>
   );

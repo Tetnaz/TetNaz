@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { normalizePhone } from "@/lib/mpesa";
+import { mpesaReady, normalizePhone } from "@/lib/mpesa";
 import { requestPayment } from "@/lib/payments";
 import { uploadPrivate } from "@/lib/pgrest";
 import { createOrder, orderToken, type CartLine } from "@/lib/store";
@@ -38,7 +38,7 @@ export async function placeOrderAction(_: CheckoutState, form: FormData): Promis
   const fulfilment = text(form, "fulfilment", 10) === "delivery" ? "delivery" : "collect";
   const address = text(form, "address", 500);
   if (!name) return { error: "Enter your name." };
-  if (!phone) return { error: "Enter a valid Safaricom number for M-Pesa, e.g. 0712 345 678." };
+  if (!phone) return { error: "Enter a valid Kenyan mobile number, e.g. 0712 345 678." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email doesn't look right." };
   if (fulfilment === "delivery" && !address) return { error: "Enter the delivery address." };
 
@@ -59,6 +59,8 @@ export async function placeOrderAction(_: CheckoutState, form: FormData): Promis
     return { error: err instanceof Error && err.message.length < 200 ? err.message : "Your order couldn't be placed. Please try again." };
   }
 
+  // Without M-Pesa connected, the team contacts the customer about payment.
+  if (!mpesaReady()) return { token };
   // The order exists now; if the payment prompt fails the customer can retry from the order page.
   try {
     await requestPayment({ orderId, phone, actor: "customer" });

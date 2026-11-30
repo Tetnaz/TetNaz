@@ -102,6 +102,7 @@ html:has(.admin-root) body {
 .admin-root .form-status { margin-top: 16px; padding: 14px 16px; border-radius: 6px; font-size: 0.93rem; }
 .admin-root .form-status.ok { background: #e9f6df; color: #2f5a12; }
 .admin-root .form-status.err { background: #fdeceb; color: #9f1d15; }
+.admin-root .form-status.info { background: #eef4f8; color: #24425a; }
 
 .admin-root .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
 
