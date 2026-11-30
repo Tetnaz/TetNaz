@@ -53,10 +53,11 @@ All text, contact details, services, portfolio items and FAQs are in `lib/conten
 
 ## Homepage slider
 
-The slides are in `heroSlides` in `lib/content.ts`. They autoplay every 6 seconds and pause on hover, focus or a hidden tab. Visitors can use the arrows, the dots, the keyboard arrow keys or a swipe on phones, and autoplay is off for anyone who has asked their device to reduce motion. The team slide and the "Indoor & outdoor branding" heading come from the original site's slider.
+The slides are in `heroSlides` in `lib/content.ts`. They autoplay every 6 seconds and pause on hover, focus or a hidden tab. Visitors can use the arrows, the dots, the keyboard arrow keys or a swipe on phones, and autoplay is off for anyone who has asked their device to reduce motion. The three slide images come from the original site's slider; the wording has been rewritten. The "Business Growth" image is cropped to remove an outdated phone number and email printed on the original flyer.
 
 ## Still needed from Tetnaz
 
+- Social media links (Facebook and Instagram currently use the profiles linked from the original site).
 - Opening hours, payment methods and typical turnaround times. They aren't on the original site, so the new site doesn't state them.
 - A higher-resolution team photo (the current cut-out is 410×491).
 - Permission to show each client logo, and any testimonials.
