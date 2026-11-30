@@ -1,8 +1,10 @@
 import Link from "next/link";
+import SiteLayout from "./(site)/layout";
 import { services } from "@/lib/content";
 
 export default function NotFound() {
   return (
+    <SiteLayout>
     <section className="page-hero not-found">
       <div className="container">
         <p className="eyebrow">404</p>
@@ -17,5 +19,6 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </SiteLayout>
   );
 }

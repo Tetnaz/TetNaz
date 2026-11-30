@@ -7,17 +7,24 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "predev": "node scripts/gen-schema.mjs",
+    "prebuild": "node scripts/gen-schema.mjs",
+    "pretypecheck": "node scripts/gen-schema.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "next": "16.4.6",
+    "nodemailer": "^7.0.13",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"

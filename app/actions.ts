@@ -1,6 +1,7 @@
 "use server";
 
-import { dbConfigured, insertQuote } from "@/lib/db";
+import { emailConfigured, escapeHtml, notifyAddresses, sendMail } from "@/lib/mailer";
+import { db, dbConfigured } from "@/lib/pgrest";
 import { business, whatsappLink } from "@/lib/content";
 
 export type QuoteState =
@@ -48,16 +49,32 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
     .join("\n");
 
   let reference: string | null = null;
-  if (dbConfigured) {
+  if (dbConfigured()) {
     try {
-      const id = await insertQuote({ name: name!, phone: phone!, email, service, quantity, neededBy, details, sourcePage });
-      reference = `TG-${id.padStart(4, "0")}`;
+      const [row] = await db<{ id: string; created_at: string }[]>("inquiries", {
+        method: "POST",
+        body: { kind: "quote", name, email: email ?? "", phone, message: details ?? "", page: sourcePage, service, quantity: quantity ?? "", needed_by: neededBy },
+        prefer: "return=representation",
+      });
+      reference = `TG-${row.id.slice(0, 6).toUpperCase()}`;
     } catch (err) {
       console.error("Failed to save quote request", err);
       // Fall through: the customer can still send the request on WhatsApp.
     }
   } else {
     console.warn("DATABASE_URL not set; quote request was not stored");
+  }
+  if (emailConfigured()) {
+    const rows = [["Name", name], ["Phone", phone], ["Email", email], ["Service", service], ["Quantity", quantity], ["Needed by", neededBy], ["Details", details]]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${k}</td><td>${escapeHtml(String(v))}</td></tr>`)
+      .join("");
+    await sendMail({
+      to: notifyAddresses(),
+      replyTo: email ?? undefined,
+      subject: `New quote request: ${service} – ${name}`,
+      html: `<p>New quote request from the website${reference ? ` (${reference})` : ""}:</p><table>${rows}</table><p>See all requests in Admin → Enquiries.</p>`,
+    }).catch((err) => console.error("Quote email failed", err));
   }
 
   const waText = reference ? `${message}\nReference: ${reference}` : message;

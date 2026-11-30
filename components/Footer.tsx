@@ -42,6 +42,10 @@ export default function Footer() {
             <li>
               <Link href="/contact#quote">Get a quote</Link>
             </li>
+            <li>
+              {/* A full page load keeps the admin's styles separate from the site's. */}
+              <a href="/admin">Staff login</a>
+            </li>
           </ul>
         </div>
         <div>

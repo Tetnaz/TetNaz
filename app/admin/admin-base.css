@@ -1,0 +1,170 @@
+/* Base styles for the admin portal (ported from the Advanced Medical site's global
+   stylesheet), scoped to .admin-root so they never clash with the public site.
+   Colours use the Tetnaz palette: dark green for actions, lime for accents. */
+
+html:has(.admin-root) body {
+  margin: 0;
+  background: #f1f5f7;
+}
+
+.admin-root {
+  --green-900: #2b4a14;
+  --green-800: #3e6b1d;
+  --green-600: #4f8424;
+  --lime: #82bf41;
+  --red: #d32f2f;
+  --red-600: #c62828;
+  --red-700: #a51f1f;
+  --tint: #e5f2d6;
+  --tint-50: #f3f9ec;
+  --ink: #161b12;
+  --text: #3a4236;
+  --muted: #5b6458;
+  --line: #e1e6dd;
+  --bg: #ffffff;
+  --bg-soft: #f5f8f2;
+  --radius: 10px;
+  --shadow: 0 10px 30px rgba(30, 50, 15, 0.08);
+  --shadow-lg: 0 24px 60px rgba(30, 50, 15, 0.16);
+  --font-head: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.admin-root *,
+.admin-root *::before,
+.admin-root *::after {
+  box-sizing: border-box;
+}
+
+.admin-root h1,
+.admin-root h2,
+.admin-root h3 {
+  font-family: var(--font-head);
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+
+.admin-root a {
+  color: var(--green-800);
+  text-decoration: none;
+}
+
+.admin-root img {
+  max-width: 100%;
+  height: auto;
+}
+
+.admin-root .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+.admin-root .btn:hover { transform: translateY(-1px); }
+.admin-root .btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.admin-root .btn-primary { background: var(--green-800); color: #fff; }
+.admin-root .btn-primary:hover { background: var(--green-900); color: #fff; }
+.admin-root .btn-aqua { background: var(--lime); color: #12200a; }
+.admin-root .btn-aqua:hover { background: #96d156; color: #12200a; }
+.admin-root .btn-outline { border-color: currentColor; color: var(--green-800); background: transparent; }
+.admin-root .btn-outline:hover { background: var(--green-800); border-color: var(--green-800); color: #fff; }
+.admin-root .btn-white { background: #fff; color: var(--green-900); }
+.admin-root .btn-white:hover { background: var(--tint); color: var(--green-900); }
+.admin-root .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+.admin-root .btn-block { width: 100%; }
+
+.admin-root .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.admin-root .field { display: flex; flex-direction: column; gap: 6px; }
+.admin-root .field.full { grid-column: 1 / -1; }
+.admin-root .field input:focus,
+.admin-root .field textarea:focus,
+.admin-root .field select:focus {
+  outline: none;
+  border-color: var(--green-800);
+  box-shadow: 0 0 0 3px rgba(62, 107, 29, 0.22);
+}
+.admin-root .field textarea { min-height: 120px; resize: vertical; font: inherit; }
+
+.admin-root .form-status { margin-top: 16px; padding: 14px 16px; border-radius: 6px; font-size: 0.93rem; }
+.admin-root .form-status.ok { background: #e9f6df; color: #2f5a12; }
+.admin-root .form-status.err { background: #fdeceb; color: #9f1d15; }
+
+.admin-root .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+
+.admin-root .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+
+@media (max-width: 560px) {
+  .admin-root .form-grid { grid-template-columns: 1fr; }
+}
+
+/* --- Tetnaz additions: orders, store editor, M-Pesa --- */
+
+.admin-root .crumbs { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); }
+.admin-root .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.admin-root .err-text { color: var(--red-600); font-size: 0.85rem; }
+.admin-root .ok-text { color: var(--green-800); font-size: 0.85rem; }
+.admin-root .chip-btn.danger { color: var(--red-600); border-color: #f1c4c4; }
+
+.admin-root .board-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.admin-root .board-cell { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; }
+.admin-root .board-cell b { font-family: var(--font-head); font-size: 1.6rem; color: var(--ink); line-height: 1.1; }
+.admin-root .board-cell span { color: var(--muted); font-size: 0.85rem; }
+
+.admin-root .message-box { margin-top: 14px; background: var(--bg-soft); border-radius: 8px; padding: 12px 14px; }
+.admin-root .message-box p { margin: 4px 0 0; white-space: pre-wrap; }
+.admin-root .file-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.admin-root .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.admin-root .timeline li { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.admin-root .timeline li:last-child { border-bottom: 0; }
+.admin-root .timeline time { color: var(--muted); font-size: 0.85rem; }
+
+.admin-root .product-cell { display: flex; gap: 12px; align-items: center; }
+.admin-root .product-cell img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+.admin-root .product-cell span { display: flex; flex-direction: column; }
+
+.admin-root .store-editor { max-width: 1000px; }
+.admin-root .check-row { display: flex; gap: 10px; align-items: center; font-weight: 600; color: var(--ink); grid-column: 1 / -1; }
+.admin-root .check-row input { width: 18px; height: 18px; }
+.admin-root .option-editor .panel-head { align-items: center; }
+.admin-root .choice-table { width: 100%; table-layout: fixed; margin: 6px 0 12px; }
+.admin-root .choice-table th:first-child { width: 36%; }
+.admin-root .choice-table th:last-child { width: 48px; }
+.admin-root .choice-table td { padding: 6px 6px 6px 0; }
+.admin-root .choice-table input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cfd8dd;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  background: #fff;
+}
+.admin-root .choice-table td.num input { text-align: right; }
+.admin-root .store-preview strong { font-size: 1.3rem; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .admin-root .board-strip { grid-template-columns: repeat(2, 1fr); }
+  .admin-root .timeline li { grid-template-columns: 1fr; gap: 2px; }
+  .admin-root .choice-table { table-layout: auto; min-width: 560px; }
+  .admin-root .option-editor { overflow-x: auto; }
+}
+
+@media print {
+  html:has(.admin-root) body { background: #fff; }
+}
