@@ -6,7 +6,7 @@ The website for [Tetnaz Grafix](https://tetnazgrafix.co.ke/), a design, print an
 
 | URL | Page |
 | --- | --- |
-| `/` | Home: hero, clients, services, recent work, process, why us |
+| `/` | Home: hero slider, services, recent work, process, why us, clients |
 | `/services` | All eight services, process and FAQ |
 | `/services/[slug]` | One page per service: what we offer, related work, FAQ and quote form |
 | `/work` | Full portfolio with filters and a lightbox |
@@ -51,9 +51,12 @@ pnpm typecheck
 
 All text, contact details, services, portfolio items and FAQs are in `lib/content.ts`. Photos are in `public/work/` and client logos in `public/clients/`. Styles and brand colours are in `app/globals.css`.
 
+## Homepage slider
+
+The slides are in `heroSlides` in `lib/content.ts`. They autoplay every 6 seconds and pause on hover, focus or a hidden tab. Visitors can use the arrows, the dots, the keyboard arrow keys or a swipe on phones, and autoplay is off for anyone who has asked their device to reduce motion. The team slide and the "Indoor & outdoor branding" heading come from the original site's slider.
+
 ## Still needed from Tetnaz
 
-- Real Facebook, Instagram and X profile URLs (add them to `business.socials` in `lib/content.ts`; empty ones are hidden).
-- Confirm opening hours, payment methods and typical turnaround times shown on the site.
-- A high-resolution team or studio photo.
+- Opening hours, payment methods and typical turnaround times. They aren't on the original site, so the new site doesn't state them.
+- A higher-resolution team photo (the current cut-out is 410×491).
 - Permission to show each client logo, and any testimonials.

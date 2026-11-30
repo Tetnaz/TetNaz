@@ -86,7 +86,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-export function CtaBand({ title = "Have a job in mind?", body = "Tell us what you need and get a price and turnaround time, usually the same day." }: { title?: string; body?: string }) {
+export function CtaBand({ title = "Have a job in mind?", body = "Tell us what you need and we'll come back to you with a price and turnaround time." }: { title?: string; body?: string }) {
   return (
     <section className="cta-band">
       <div className="container cta-band__inner">

@@ -16,7 +16,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title={<>Let&apos;s talk about <span className="hl">your next job.</span></>}
-        intro="Request a quote below, or reach us directly. We usually reply the same working day."
+        intro="Request a quote below, or reach us directly on WhatsApp, by phone or by email."
       />
 
       <section className="section section--tight" id="quote">
@@ -48,7 +48,6 @@ export default function ContactPage() {
                 </a>
               </li>
             </ul>
-            <p className="hours">Open {business.hours}</p>
           </div>
           <QuoteForm />
         </div>
